@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero">
+  <p class="eyebrow"><span class="dot"></span> {{ items|length }} ASSETS {{ "FOR YOU" if page == "home" else "LIVE" }}</p>
+  {% if page == "home" %}
+    <h1 class="glow cursor">MADE FOR<br>YOUR TASTE</h1>
+    <p class="hero-sub">
+      A feed shaped by what you view, save, and download — the more you use RawStock, the better it gets.
+      New here? This starts as the freshest uploads until we learn what you like.
+    </p>
+  {% else %}
+    <h1 class="glow cursor">EVERYTHING,<br>UNSORTED</h1>
+    <p class="hero-sub">
+      Every clip, photo, track, and post on RawStock — newest first, no filtering. Search to narrow it down.
+    </p>
+  {% endif %}
+</section>
+
+<div class="toolbar">
+  <form class="search-form" method="GET" action="{{ url_for('index') if page == 'home' else url_for('explore') }}">
+    <span class="search-icon" aria-hidden="true">&#9906;</span>
+    <input type="text" name="q" value="{{ search_query }}" placeholder="Search images, video, audio &amp; blogs…" class="search-input">
+    {% if search_query %}
+      <a href="{{ url_for('index') if page == 'home' else url_for('explore') }}" class="search-clear" title="Clear search">&times;</a>
+    {% endif %}
+  </form>
+</div>
+
+{% if items|length == 0 %}
+  <p class="empty">
+    {% if search_query %}
+      No results for &ldquo;{{ search_query }}&rdquo; — try a different term.
+    {% else %}
+      Nothing here yet — be the first to upload.
+    {% endif %}
+  </p>
+{% else %}
+  <div class="grid">
+    {% for item in items %}
+      <div class="card">
+        {% if item.type == "blog" %}
+          <a href="{{ url_for('content_detail', content_id=item.id) }}" class="card-blog">
+            <span class="badge">BLOG</span>
+            <h3>{{ item.title }}</h3>
+            <p class="excerpt">{{ item.body|truncate(160) }}</p>
+          </a>
+        {% elif item.type == "audio" %}
+          <a href="{{ url_for('content_detail', content_id=item.id) }}" class="card-media card-audio">
+            <span class="audio-icon">&#9835;</span>
+            <span class="badge badge-floating">AUDIO</span>
+          </a>
+        {% elif item.type == "video" %}
+          <a href="{{ url_for('content_detail', content_id=item.id) }}" class="card-media">
+            {% if previews.get(item.id) %}
+              <video src="{{ previews[item.id] }}#t=0.5" muted playsinline preload="metadata"></video>
+            {% else %}
+              <div class="no-preview">no preview</div>
+            {% endif %}
+            <div class="play-overlay"><span class="play-btn">&#9654;</span></div>
+            <span class="badge badge-floating">VIDEO</span>
+          </a>
+        {% else %}
+          <a href="{{ url_for('content_detail', content_id=item.id) }}" class="card-media">
+            {% if previews.get(item.id) %}
+              <img src="{{ previews[item.id] }}" alt="{{ item.title }}">
+            {% else %}
+              <div class="no-preview">no preview</div>
+            {% endif %}
+            <span class="badge badge-floating">{{ item.type|upper }}</span>
+          </a>
+        {% endif %}
+        <div class="card-footer">
+          <div class="card-meta">
+            {% if item.type != "blog" %}<p class="card-title">{{ item.title }}</p>{% endif %}
+            <p class="card-author">{{ item.author.name }} &middot; {{ item.created_at.strftime('%b %d, %Y') }}</p>
+          </div>
+          <div class="card-actions">
+            <a href="{{ url_for('save_to_collection', content_id=item.id) }}" class="icon-btn" title="Save to collection">&#9733;</a>
+            <a href="{{ url_for('download', content_id=item.id) }}" class="icon-btn" title="Download">&#8595;</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% endblock %}

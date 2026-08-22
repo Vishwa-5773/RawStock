@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{{ url_for('collections') }}">&larr; Your Collections</a></p>
+    <h1>{{ collection.name }}</h1>
+    <p class="hero-sub">{{ items|length }} item{{ "s" if items|length != 1 else "" }} saved.</p>
+  </div>
+  <form method="POST" action="{{ url_for('delete_collection', collection_id=collection.id) }}"
+        onsubmit="return confirm('Delete this collection? This only removes the folder, not the original content.');">
+    <button type="submit" class="btn btn-outline">Delete collection</button>
+  </form>
+</div>
+
+{% if items|length == 0 %}
+  <p class="empty">Nothing saved here yet — browse and hit &#9733; on anything you want to keep.</p>
+{% else %}
+  <div class="grid">
+    {% for item in items %}
+      <div class="card collection-item-wrap">
+        <form class="remove-form" method="POST" action="{{ url_for('remove_from_collection', collection_id=collection.id, content_id=item.id) }}">
+          <button type="submit" class="remove-btn" title="Remove from collection">&times;</button>
+        </form>
+        {% if item.type == "blog" %}
+          <a href="{{ url_for('content_detail', content_id=item.id) }}" class="card-blog">
+            <span class="badge">BLOG</span>
+            <h3>{{ item.title }}</h3>
+            <p class="excerpt">{{ item.body|truncate(160) }}</p>
+          </a>
+        {% elif item.type == "audio" %}
+          <a href="{{ url_for('content_detail', content_id=item.id) }}" class="card-media card-audio">
+            <span class="audio-icon">&#9835;</span>
+            <span class="badge badge-floating">AUDIO</span>
+          </a>
+        {% elif item.type == "video" %}
+          <a href="{{ url_for('content_detail', content_id=item.id) }}" class="card-media">
+            {% if previews.get(item.id) %}
+              <video src="{{ previews[item.id] }}#t=0.5" muted playsinline preload="metadata"></video>
+            {% else %}
+              <div class="no-preview">no preview</div>
+            {% endif %}
+            <div class="play-overlay"><span class="play-btn">&#9654;</span></div>
+            <span class="badge badge-floating">VIDEO</span>
+          </a>
+        {% else %}
+          <a href="{{ url_for('content_detail', content_id=item.id) }}" class="card-media">
+            {% if previews.get(item.id) %}
+              <img src="{{ previews[item.id] }}" alt="{{ item.title }}">
+            {% else %}
+              <div class="no-preview">no preview</div>
+            {% endif %}
+            <span class="badge badge-floating">{{ item.type|upper }}</span>
+          </a>
+        {% endif %}
+        <div class="card-footer">
+          <div class="card-meta">
+            {% if item.type != "blog" %}<p class="card-title">{{ item.title }}</p>{% endif %}
+            <p class="card-author">{{ item.author.name }} &middot; {{ item.created_at.strftime('%b %d, %Y') }}</p>
+          </div>
+          <a href="{{ url_for('download', content_id=item.id) }}" class="icon-btn" title="Download">&#8595;</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% endblock %}

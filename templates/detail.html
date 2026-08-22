@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="detail">
+  <span class="badge">{{ item.type|upper }}</span>
+  <h1>{{ item.title }}</h1>
+  <p class="detail-meta">{{ item.author.name }} &middot; {{ item.license }} &middot; {{ item.created_at.strftime('%b %d, %Y') }}</p>
+
+  {% if item.type == "blog" %}
+    <p class="detail-body">{{ item.body }}</p>
+  {% elif preview %}
+    {% if item.type == "video" %}
+      <video src="{{ preview }}" controls class="detail-media"></video>
+    {% elif item.type == "audio" %}
+      <div class="audio-player">
+        <span class="audio-icon audio-icon-lg">&#9835;</span>
+        <audio src="{{ preview }}" controls class="detail-audio"></audio>
+      </div>
+    {% else %}
+      <img src="{{ preview }}" alt="{{ item.title }}" class="detail-media">
+    {% endif %}
+  {% endif %}
+
+  <div class="detail-actions">
+    <a href="{{ url_for('download', content_id=item.id) }}" class="btn btn-accent">
+      {{ "Download" if current_user.is_authenticated else "Sign in to download" }}
+    </a>
+    <a href="{{ url_for('save_to_collection', content_id=item.id) }}" class="btn btn-outline">
+      &#9733; Save to collection
+    </a>
+  </div>
+</div>
+{% endblock %}

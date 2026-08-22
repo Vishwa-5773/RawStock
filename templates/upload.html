@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-form">
+  <p class="eyebrow">UPLOAD</p>
+  <h1>Add to the table</h1>
+  <form method="POST" enctype="multipart/form-data" id="upload-form">
+    <input type="hidden" name="upload_token" value="{{ upload_token }}">
+    <div class="type-tabs">
+      <label class="type-tab"><input type="radio" name="type" value="image" checked> IMAGE</label>
+      <label class="type-tab"><input type="radio" name="type" value="video"> VIDEO</label>
+      <label class="type-tab"><input type="radio" name="type" value="audio"> AUDIO</label>
+      <label class="type-tab"><input type="radio" name="type" value="blog"> BLOG</label>
+    </div>
+
+    <input type="text" name="title" placeholder="Title" required>
+
+    <select name="license">
+      <option>CC-BY</option>
+      <option>CC-BY-SA</option>
+      <option>CC0</option>
+    </select>
+
+    <div id="file-field">
+      <label class="file-drop">
+        <span>Click to choose a file (max 200MB)</span>
+        <input type="file" name="file" id="file-input">
+      </label>
+    </div>
+
+    <div id="body-field" style="display:none;">
+      <textarea name="body" rows="7" placeholder="Write your post…"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-accent">Publish</button>
+  </form>
+</div>
+
+<script>
+  // Small bit of vanilla JS just to swap the file picker for a textarea
+  // when "blog" is selected — everything else here is plain server-rendered Flask.
+  const radios = document.querySelectorAll('input[name="type"]');
+  const fileField = document.getElementById('file-field');
+  const bodyField = document.getElementById('body-field');
+  radios.forEach(r => r.addEventListener('change', () => {
+    const isBlog = r.value === 'blog' && r.checked;
+    if (r.checked) {
+      fileField.style.display = isBlog ? 'none' : 'block';
+      bodyField.style.display = isBlog ? 'block' : 'none';
+    }
+  }));
+
+  // Guard against double-clicks / double-taps re-submitting the same upload.
+  const form = document.getElementById('upload-form');
+  const submitBtn = form.querySelector('button[type="submit"]');
+  form.addEventListener('submit', () => {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Publishing…';
+  });
+</script>
+{% endblock %}

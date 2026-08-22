@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="settings-page">
+  <p class="eyebrow">SETTINGS</p>
+  <h1>Account</h1>
+
+  <div class="settings-row">
+    <span class="settings-label">NAME</span>
+    <span class="settings-value">{{ current_user.name }}</span>
+  </div>
+  <div class="settings-row">
+    <span class="settings-label">EMAIL</span>
+    <span class="settings-value">{{ current_user.email }}</span>
+  </div>
+  <div class="settings-row">
+    <span class="settings-label">CREDITS</span>
+    <span class="settings-value">{{ "%.1f"|format(credit_balance) }}</span>
+  </div>
+  <div class="settings-row">
+    <span class="settings-label">MEMBER SINCE</span>
+    <span class="settings-value">{{ current_user.created_at.strftime('%b %d, %Y') }}</span>
+  </div>
+
+  <p class="hero-sub" style="margin-top:24px;">Password changes, notification preferences, and account deletion aren't wired up yet.</p>
+</div>
+{% endblock %}

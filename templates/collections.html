@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><span class="dot"></span> {{ collections|length }} COLLECTIONS</p>
+    <h1>Your Collections</h1>
+    <p class="hero-sub">Save clips, photos, tracks, and posts into folders you make yourself — sort them however you like.</p>
+  </div>
+</div>
+
+<form class="new-collection-form" method="POST" action="{{ url_for('new_collection') }}">
+  <input type="text" name="name" placeholder="New collection name…" required>
+  <button type="submit" class="btn btn-accent">+ Create</button>
+</form>
+
+{% if collections|length == 0 %}
+  <p class="empty">No collections yet — create one above, or hit the &#9733; on anything you browse.</p>
+{% else %}
+  <div class="collections-grid">
+    {% for col in collections %}
+      <a href="{{ url_for('collection_detail', collection_id=col.id) }}" class="collection-card">
+        <div class="collection-cover">
+          {% if covers.get(col.id) %}
+            <img src="{{ covers[col.id] }}" alt="{{ col.name }}">
+          {% else %}
+            <span class="placeholder-icon">&#9776;</span>
+          {% endif %}
+        </div>
+        <div class="collection-info">
+          <p class="collection-name">{{ col.name }}</p>
+          <p class="collection-count">{{ col.items|length }} item{{ "s" if col.items|length != 1 else "" }}</p>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% endblock %}

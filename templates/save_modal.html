@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="save-list">
+  <p class="eyebrow">SAVE</p>
+  <h1>Save “{{ item.title }}”</h1>
+  <p class="hero-sub">Pick a collection, or start a new one.</p>
+
+  {% for col in collections %}
+    <form method="POST" action="{{ url_for('save_to_collection', content_id=item.id) }}">
+      <input type="hidden" name="collection_id" value="{{ col.id }}">
+      <button type="submit" class="save-option">{{ col.name }} &middot; {{ col.items|length }} item{{ "s" if col.items|length != 1 else "" }}</button>
+    </form>
+  {% endfor %}
+
+  <form class="save-new" method="POST" action="{{ url_for('new_collection') }}">
+    <input type="hidden" name="content_id" value="{{ item.id }}">
+    <input type="text" name="name" placeholder="New collection name…" required>
+    <button type="submit" class="btn btn-accent">+ Create &amp; save</button>
+  </form>
+</div>
+{% endblock %}

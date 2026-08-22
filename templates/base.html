@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}RawStock{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a href="{{ url_for('index') }}" class="logo">
+        <span class="dot"></span> RAWSTOCK
+      </a>
+
+      <nav class="side-nav">
+        <a href="{{ url_for('index') }}" class="side-link {{ 'side-link-active' if page == 'home' else '' }}">
+          <span class="side-icon">&#8962;</span> Home
+        </a>
+        <a href="{{ url_for('explore') }}" class="side-link {{ 'side-link-active' if page == 'explore' else '' }}">
+          <span class="side-icon">&#8981;</span> Explore
+        </a>
+        <a href="{{ url_for('collections') }}" class="side-link {{ 'side-link-active' if page == 'collections' else '' }}">
+          <span class="side-icon">&#9776;</span> Your Collections
+        </a>
+        <a href="{{ url_for('upload') }}" class="side-link {{ 'side-link-active' if page == 'upload' else '' }}">
+          <span class="side-icon">&#8593;</span> Upload
+        </a>
+      </nav>
+
+      <div class="side-bottom">
+        {% if current_user.is_authenticated %}
+          <div class="side-credits">{{ "%.1f"|format(credit_balance) }} credits</div>
+          <a href="{{ url_for('settings') }}" class="side-link {{ 'side-link-active' if page == 'settings' else '' }}">
+            <span class="side-icon">&#9881;</span> Settings
+          </a>
+          <div class="side-user">
+            <span class="side-user-name">{{ current_user.name }}</span>
+            <a href="{{ url_for('logout') }}" class="side-signout">Sign out</a>
+          </div>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-accent side-cta">Sign in</a>
+        {% endif %}
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <div class="flash-wrap">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endwith %}
+      </div>
+
+      <main>
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="site-footer">
+        rawstock &middot; browsing is free, sign in to upload or take anything home
+      </footer>
+    </div>
+  </div>
+</body>
+</html>
